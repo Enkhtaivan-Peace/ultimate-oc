@@ -1,11 +1,13 @@
 import { createStore, combineReducers, applyMiddleware } from 'redux'
 import ReduxThunk from 'redux-thunk'
 import { composeWithDevTools } from 'redux-devtools-extension'
-import homeReducer from './homeReducer'
-import userReducer from './userReducer'
+import appReducer from './app/app-reducers'
+import userReducer from './user/user-reducers'
+import productReducer from './products/product-reducers'
 const rootReducer = combineReducers({
-    homeState: homeReducer,
-    userState: userReducer
+    appState: appReducer,
+    userState: userReducer,
+    productState: productReducer
 })
 
 export const store = createStore(rootReducer, composeWithDevTools(applyMiddleware(ReduxThunk)))

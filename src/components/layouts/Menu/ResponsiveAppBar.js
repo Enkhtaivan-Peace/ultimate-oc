@@ -16,10 +16,17 @@ import OndemandVideoIcon from '@mui/icons-material/OndemandVideo';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
 import AddIcCallIcon from '@mui/icons-material/AddIcCall';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { useNavigate } from 'react-router-dom';
 import MobileMenu from './MobileMenu';
 import Item from './Item';
-
+import { useDispatch, useSelector } from 'react-redux';
+import { openModalSuccess } from '../../../store/app/app-actions';
 const ResponsiveAppBar = () => {
+    const navigate = useNavigate()
+    const dispatch = useDispatch()
+    const userState = useSelector(state => state.userState)
+    const { isLoggedIn, user } = userState
 
     const [anchorElNav, setAnchorElNav] = React.useState(null);
     const [anchorElUser, setAnchorElUser] = React.useState(null);
@@ -38,7 +45,14 @@ const ResponsiveAppBar = () => {
     const handleCloseUserMenu = () => {
         setAnchorElUser(null);
     };
-
+    const handlePopupMenu = (to) => {
+        navigate(to)
+        handleCloseUserMenu()
+    }
+    const handleLogout = () => {
+        handleCloseUserMenu()
+        dispatch(openModalSuccess({ title: 'Анхаар', body: 'Гарахдаа итгэлтэй байна уу' }))
+    }
     const pages = [
         { name: 'Нүүр хуудас', Icon: <HomeIcon />, to: '/' },
         { name: 'Курс хичээл', Icon: <OndemandVideoIcon />, to: '/courses' },
@@ -46,7 +60,10 @@ const ResponsiveAppBar = () => {
         { name: 'Бүртгүүлэх', Icon: <HowToRegIcon />, to: '/register' },
         { name: 'Холбоо барих', Icon: <AddIcCallIcon />, to: '/contact' }
     ];
-    const settings = ['Профайл', 'Миний сургалтууд', 'Гарах'];
+    if (user) {
+        pages.splice(2, 2)
+    }
+    const settings = [{ name: 'Профайл', to: '/profile' }, { name: 'Миний сургалтууд', to: '/userPurchases' }, { name: 'Гарах', to: '/logout' }];
     return (
         <AppBar position="static">
             <Container maxWidth="xl">
@@ -61,37 +78,43 @@ const ResponsiveAppBar = () => {
                         ))}
                     </Box>
 
-                    <Box sx={{ flexGrow: 0 }}>
-                        <Tooltip title="Open settings">
-                            <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                                <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
-                            </IconButton>
-                        </Tooltip>
-                        <Menu
-                            sx={{ mt: '45px' }}
-                            id="menu-appbar"
-                            anchorEl={anchorElUser}
-                            anchorOrigin={{
-                                vertical: 'top',
-                                horizontal: 'right',
-                            }}
-                            keepMounted
-                            transformOrigin={{
-                                vertical: 'top',
-                                horizontal: 'right',
-                            }}
-                            open={Boolean(anchorElUser)}
-                            onClose={handleCloseUserMenu}
-                        >
-                            {settings.map((setting) => (
-                                <MenuItem key={setting} onClick={handleCloseUserMenu}>
-                                    <Typography textAlign="center">{setting}</Typography>
-                                </MenuItem>
-                            ))}
-                        </Menu>
-                    </Box>
+                    {
+                        isLoggedIn &&
+                        <>
+                            <Box sx={{ flexGrow: 0 }}>
+                                <Tooltip title="Open settings">
+                                    <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                                        <Avatar alt="Remy Sharp" src={user?.photoURL} />
+                                    </IconButton>
+                                </Tooltip>
+                                <Menu
+                                    sx={{ mt: '45px' }}
+                                    id="menu-appbar"
+                                    anchorEl={anchorElUser}
+                                    anchorOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'right',
+                                    }}
+                                    keepMounted
+                                    transformOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'right',
+                                    }}
+                                    open={Boolean(anchorElUser)}
+                                    onClose={handleCloseUserMenu}
+                                >
+                                    {settings.map(({ name, to }, index) => (
+                                        <MenuItem key={index} onClick={() => name === 'Гарах' ? handleLogout() : handlePopupMenu(to)}>
+                                            <Typography textAlign="center">{name}</Typography>
+                                        </MenuItem>
+                                    ))}
+                                </Menu>
+                            </Box>
+                        </>
+                    }
                 </Toolbar>
             </Container>
+
         </AppBar>
     );
 };

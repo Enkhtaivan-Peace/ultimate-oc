@@ -1,6 +1,6 @@
 import { USER_LOGIN, USER_LOGOUT, USER_ERROR } from '../constants'
 const initialState = {
-    users: ['user 1', 'user 2'],
+    users: [],
     user: null,
     isLoggedIn: false,
     error: null

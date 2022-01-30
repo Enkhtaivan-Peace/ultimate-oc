@@ -4,13 +4,14 @@ const auth = getAuth()
 
 const provider = new GoogleAuthProvider()
 
-const login = () => {
-    signInWithPopup(auth, provider)
+const login = async () => {
+    return signInWithPopup(auth, provider)
         .then((result) => {
             const credential = GoogleAuthProvider.credentialFromResult(result);
             const token = credential?.accessToken;
             const user = result.user;
             console.log({ credential, token, user });
+            return result.user
         })
         .catch((error) => {
             const errorCode = error.code;
@@ -22,10 +23,10 @@ const login = () => {
         });
 };
 
-const logout = () => {
+const logout = async () => {
     auth.signOut();
     console.log("logout");
 };
 
 
-export { login, logout, }
+export { login, logout, auth }
